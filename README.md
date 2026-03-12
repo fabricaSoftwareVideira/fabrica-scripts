@@ -1,4 +1,4 @@
-# fabrica-scripts
+# Fábrica de Software - Scripts de Gerenciamento
 
 Coleção de scripts Bash para gerenciamento e provisionamento remoto de múltiplas máquinas Linux via SSH. Desenvolvido para uso no laboratório da Fábrica de Software do IFC - Campus Videira.
 
