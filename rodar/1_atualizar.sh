@@ -1,5 +1,11 @@
 #!/bin/bash
 
+if [ "$EUID" -ne 0 ]; then 
+  echo "Este script detectou que não é root, tentando elevar privilégios..."
+  echo "$PASS_SUDO" | sudo -S bash "$0" "$@"
+  exit $?
+fi
+
 # Garante que o script rode como root
 if [[ $EUID -ne 0 ]]; then
    echo "Por favor, execute como sudo."

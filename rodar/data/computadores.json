@@ -1,5 +1,5 @@
 [
-    {
+  {
     "usuario": "fabrica",
     "ip": "172.19.2.113",
     "senha": "ifcvideira"
@@ -22,11 +22,6 @@
   {
     "usuario": "fabrica",
     "ip": "172.19.2.240",
-    "senha": "ifcvideira"
-  },
-  {
-    "usuario": "fabrica",
-    "ip": "172.19.2.81",
     "senha": "ifcvideira"
   },
   {

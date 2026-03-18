@@ -1,2 +1,2 @@
 logs/*
-rodar/data/*.sample
+!rodar/data/*.sample

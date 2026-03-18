@@ -54,21 +54,33 @@ jq -c '.[]' "$JSON_FILE" | while read -r servidor; do
     # 1. Copia arquivos (Verifica erro no SCP)
     if sshpass -p "$PASS" scp -r -o ConnectTimeout=10 -o StrictHostKeyChecking=no "$PASTA_SCRIPTS" "$USER@$IP:/tmp/scripts_temp" &>/dev/null; then
         
-        # 2. Execução remota
-        sshpass -p "$PASS" ssh -t -o ConnectTimeout=10 -o StrictHostKeyChecking=no "$USER@$IP" << EOF &>> "$LOG_FILE"
-            echo "$PASS" | sudo -S chmod +x /tmp/scripts_temp/*.sh
-            cd /tmp/scripts_temp
+        logar "Arquivos copiados com sucesso para $IP. Iniciando execução remota..."
+
+        # 2. Execução remota - REMOVIDO o -t e ADICIONADO o -q
+        # Usamos 'ssh -q' para silenciar banners de login
+        sshpass -p "$PASS" ssh -q -o ConnectTimeout=10 -o StrictHostKeyChecking=no "$USER@$IP" << EOF &>> "$LOG_FILE"
+            # Cria um arquivo silencioso para evitar banners do Ubuntu no login
+            touch ~/.hushlogin
+            
+            export PASS_SUDO="$PASS"
+            chmod +x /tmp/scripts_temp/*.sh
+            
+            # Entra na pasta e executa
+            cd /tmp/scripts_temp || exit
+            
             if [ "$MODO" == "UNICO" ]; then
-                echo "--- Executando script único: $ALVO_SCRIPT ---"
-                echo "$PASS" | sudo -S bash "./$ALVO_SCRIPT"
+                # Rodando o script específico
+                bash "./$ALVO_SCRIPT"
             else
-                for script in *.sh; do 
-                    echo "--- Executando script: \$script ---"
-                    echo "$PASS" | sudo -S bash "./\$script"
+                # Rodando todos, exceto o próprio se houver duplicidade
+                for script in *.sh; do
+                    bash "./\$script"
                 done
             fi
-            cd / && rm -rf /tmp/scripts_temp
-            exit
+            
+            # Limpeza
+            rm -rf /tmp/scripts_temp
+            rm -f ~/.hushlogin
 EOF
         # Verifica se o SSH retornou sucesso (código 0)
         if [ $? -eq 0 ]; then
